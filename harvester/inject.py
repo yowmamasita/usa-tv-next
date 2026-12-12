@@ -73,7 +73,12 @@ def _match_streams(channels: list[dict], working: list[dict], catalog_norms: set
         ch_lower = ch_name.lower().strip()
         ch_id = ch["id"]
 
+        # A catalog TVG ID pins a regional feed. Even exact names can
+        # describe different countries or a separately programmed channel.
+        required_id = ch.get("tvgId")
         for r in working:
+            if required_id and r.get("tvg_id") != required_id:
+                continue
             stream_name = (r.get("channel_name") or "").strip()
             if not stream_name:
                 continue

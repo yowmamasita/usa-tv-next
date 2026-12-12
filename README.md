@@ -1,6 +1,6 @@
 # USA TV Next
 
-190 live TV channels across 10 genres: Sports, Entertainment, News, Premium, Kids, Lifestyle, Documentaries, Local, Music, Latino.
+169 TV channels across 10 genres: Sports, Entertainment, News, Premium, Kids, Lifestyle, Documentaries, Local, Music, Latino.
 
 Static Stremio addon hosted entirely on GitHub using raw URLs — no server required.
 
@@ -35,3 +35,7 @@ public/background.jpg
 public/logos/usa/{channel}.png
 public/posters/usa/{channel}.png
 ```
+
+## Channel artwork
+
+The [Comedy Central logo](https://github.com/tv-logo/tv-logos/blob/main/countries/united-states/comedy-central-us.png) comes from TV Logos.

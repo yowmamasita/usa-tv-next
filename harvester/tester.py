@@ -179,6 +179,7 @@ async def test_streams(
                     url=s.url,
                     status=StreamStatus.DEAD,
                     channel_name=s.channel_name,
+                    tvg_id=s.tvg_id,
                     group=s.group,
                     sources=s.source_id.split(",") if s.source_id else [],
                     tested_at=datetime.now(timezone.utc).isoformat(),
@@ -202,6 +203,7 @@ async def test_streams(
             async with probe_sem:
                 result = await test_stream(stream.url, timeout=timeout)
                 result.channel_name = stream.channel_name
+                result.tvg_id = stream.tvg_id
                 result.group = stream.group
                 result.sources = stream.source_id.split(",") if stream.source_id else []
                 counts[result.status.value] += 1

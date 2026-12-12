@@ -59,6 +59,7 @@ class StreamTestResult(BaseModel):
     url: str
     status: StreamStatus
     channel_name: str = ""
+    tvg_id: str = ""
     group: str = ""
     response_time_ms: int = 0
     codecs: CodecInfo = Field(default_factory=CodecInfo)
