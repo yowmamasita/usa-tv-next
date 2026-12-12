@@ -94,9 +94,15 @@ async def test_stream(url: str, timeout: float = 8.0) -> StreamTestResult:
         )
 
     except asyncio.TimeoutError:
-        if proc and proc.returncode is None:
-            proc.kill()  # live streams never end; an unkilled ffprobe runs on forever
-            await proc.wait()
+        if proc is not None:
+            if proc.returncode is None:
+                try:
+                    proc.kill()
+                except ProcessLookupError:
+                    pass  # ffprobe exited as the timer fired
+            # wait_for cancelled the pipe readers. A full, paused pipe can
+            # keep wait() pending even after ffprobe exits. Drain both to EOF.
+            await proc.communicate()
         elapsed_ms = int((time.monotonic() - start) * 1000)
         return StreamTestResult(
             url=url,
