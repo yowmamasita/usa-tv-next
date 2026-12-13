@@ -45,6 +45,7 @@ def _get_scraper(config: SourceConfig):
         SourceType.TELEGRAM: TelegramSource,
         SourceType.PASTE: PasteSource,
         SourceType.DIRECT: DirectSource,
+        SourceType.STREAM: DirectSource,
     }[config.type](config)
 
 
@@ -108,9 +109,12 @@ async def _test(streams: list[ParsedStream], timeout: float, concurrency: int, r
     results = await test_streams(streams, timeout=timeout, concurrency=concurrency, tested_urls=tested, on_result=on_result)
 
     # The bulk pass can time out on live playlists which work at lower
-    # concurrency. Recheck only previously browser-tested feeds, once.
+    # concurrency. Recheck reviewed and browser-tested feeds once.
     web_urls = {url for urls in WEB_FEEDS.values() for url in urls}
-    failed = {r.url for r in results if r.url in web_urls and r.status != "working"}
+    failed = {
+        r.url for r in results if r.status != "working"
+        and (r.url in web_urls or any(src.startswith("stream:") for src in r.sources))
+    }
     if failed:
         retry = [s for s in streams if s.url in failed]
         checks = await test_streams(retry, timeout=max(timeout, 18),
@@ -131,7 +135,7 @@ def main():
 
 @main.command()
 @click.option("--sources-file", type=click.Path(exists=True), default=str(SOURCES_FILE))
-@click.option("--filter-type", type=click.Choice(["github", "website", "telegram", "paste", "direct"]))
+@click.option("--filter-type", type=click.Choice([kind.value for kind in SourceType]))
 @click.option("--filter-name", type=str, default=None)
 @click.option("--concurrency", type=int, default=DEFAULT_HARVEST_CONCURRENCY)
 @click.option("--resume/--no-resume", default=True)
@@ -223,7 +227,7 @@ def inject_cmd(input_file):
 
 @main.command()
 @click.option("--sources-file", type=click.Path(exists=True), default=str(SOURCES_FILE))
-@click.option("--filter-type", type=click.Choice(["github", "website", "telegram", "paste", "direct"]))
+@click.option("--filter-type", type=click.Choice([kind.value for kind in SourceType]))
 @click.option("--filter-name", type=str, default=None)
 @click.option("--timeout", type=float, default=DEFAULT_TIMEOUT)
 @click.option("--harvest-concurrency", type=int, default=DEFAULT_HARVEST_CONCURRENCY)

@@ -11,6 +11,7 @@ class SourceType(str, Enum):
     TELEGRAM = "telegram"
     PASTE = "paste"
     DIRECT = "direct"
+    STREAM = "stream"
 
 
 class SourceConfig(BaseModel):
@@ -22,6 +23,7 @@ class SourceConfig(BaseModel):
     url: str = ""
     strategy: str = "link_scrape"
     channel: str = ""
+    tvg_id: str = ""
 
     def source_id(self) -> str:
         match self.type:

@@ -35,7 +35,11 @@ def deduplicate(streams: list[ParsedStream]) -> list[ParsedStream]:
             if s.source_id and s.source_id not in sources_map.get(key, []):
                 sources_map.setdefault(key, []).append(s.source_id)
             existing = seen[key]
-            if len(s.channel_name) > len(existing.channel_name):
+            # Keep the reviewed station identity ahead of scraped aliases.
+            if s.source_id.startswith("stream:") or (
+                not existing.source_id.startswith("stream:")
+                and len(s.channel_name) > len(existing.channel_name)
+            ):
                 seen[key] = s
         else:
             seen[key] = s

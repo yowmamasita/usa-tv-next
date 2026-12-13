@@ -1,4 +1,22 @@
 sources:
+  # Public masters reviewed 2026-12-13. MeTV Sioux Falls (KPRY) appeared
+  # in zhyzjkpa/iptv all.txt. TBS and TNT came from 13balvinder/Bs.
+  # Guide IDs identify the network, without claiming a regional schedule.
+  - type: stream
+    name: MeTV
+    tvg_id: MeTV.us
+    url: http://173.225.32.123/KPRY-MeTV-2347/index.m3u8
+
+  - type: stream
+    name: TBS
+    tvg_id: TBS.us
+    url: http://rezofoot.tv/TBS/index.m3u8
+
+  - type: stream
+    name: TNT
+    tvg_id: TNT.us
+    url: http://rezofoot.tv/TNT-HD/index.m3u8
+
   # ============================================================
   # FLAGSHIP GITHUB REPOS (1K+ stars)
   # ============================================================

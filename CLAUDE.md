@@ -40,6 +40,15 @@ URL deduplication, DNS filtering, ffprobe checks and channel matching.
   ffprobe result alone cannot confirm browser playback. The daily harvest
   retries failures on this list once at low concurrency. Keep the standard
   HLS hints and suppress the Web label on unverified or proxied entries.
+- Use `type: stream` in `sources.yaml` for a reviewed station's public
+  HLS master URL. `type: direct` reads a directory of channels and would
+  treat the renditions inside a master as individual channels. Check the
+  station logo and audio before setting a US guide ID. Keep credentials,
+  account links and expiring URLs out of this file. To probe just these
+  stations, run `uv run python -m harvester harvest --filter-type stream
+  --no-resume` followed by `uv run python -m harvester test --no-resume`
+  in an isolated worktree. Only inject a complete harvest into the full
+  catalog, since missing probe results affect the Unverified labels.
 - Stream quality comes from probe results. Excess ffprobe concurrency can create
   false failures; do not increase it without measuring on the test host.
 - `manifest.json` identifies the addon; `public/` holds its images.

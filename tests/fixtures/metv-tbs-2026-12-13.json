@@ -1,0 +1,14 @@
+{
+  "MeTV": {
+    "listing": "ME TV[1922x1080],http://173.225.32.123/KPRY-MeTV-2347/index.m3u8",
+    "manifest": "#EXTM3U\n#EXT-X-MEDIA:TYPE=CLOSED-CAPTIONS,GROUP-ID=\"v1cc\",NAME=\"eng1\",DEFAULT=YES,AUTOSELECT=YES,LANGUAGE=\"eng\",INSTREAM-ID=\"CC1\"\n#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=2100000,BANDWIDTH=2610000,RESOLUTION=720x404,FRAME-RATE=29.970,CODECS=\"avc1.4d401e,mp4a.40.2\",CLOSED-CAPTIONS=\"v1cc\"\ntracks-v1a1/mono.ts.m3u8\n"
+  },
+  "TBS": {
+    "listing": "#EXTINF:-1 tvg-id=\"us\" group-title=\"US\",TBS EAST FHD USA\nhttp://rezofoot.tv/TBS/index.m3u8",
+    "manifest": "#EXTM3U\n#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=6160000,BANDWIDTH=7690000,RESOLUTION=1920x1080,FRAME-RATE=59.940,CODECS=\"avc1.64002a,mp4a.40.2\",CLOSED-CAPTIONS=NONE\ntracks-v1a1/mono.ts.m3u8\n"
+  },
+  "TNT": {
+    "listing": "#EXTINF:-1 tvg-id=\"us\" group-title=\"Documentary\",TNT EAST FHD USA\nhttp://rezofoot.tv/TNT-HD/index.m3u8",
+    "manifest": "#EXTM3U\n#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=8750000,BANDWIDTH=10920000,RESOLUTION=1920x1080,FRAME-RATE=59.940,CODECS=\"avc1.64002a,mp4a.40.2\",CLOSED-CAPTIONS=NONE\ntracks-v1a1/mono.ts.m3u8\n"
+  }
+}

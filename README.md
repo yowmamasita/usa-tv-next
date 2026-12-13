@@ -19,6 +19,11 @@ information could not confirm the region. Programs or ads can be in another
 language, and local affiliates can run different schedules. The Latino category
 includes Spanish-language channels.
 
+Use a Stremio app with a native player for **MeTV**, **TBS** and **TNT**.
+The MeTV feed carries the Sioux Falls affiliate. If TNT pauses or repeats
+a scene, try another feed. Its US stream showed occasional timestamp jumps
+in our December 2026 playback checks.
+
 A channel can have no streams when no suitable source is available.
 
 ### Watching in Stremio Web
