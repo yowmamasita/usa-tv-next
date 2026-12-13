@@ -1,0 +1,37 @@
+[
+  {
+    "url": "https://content.uplynk.com/channel/39919d3f7a074eefa8bf579214e952f9.m3u8",
+    "status": "timeout",
+    "channel_name": "ABC 13 Las Vegas NV (KTNV) (720p)",
+    "tvg_id": "KTNVTV331.us@HD",
+    "group": "General",
+    "response_time_ms": 15395,
+    "codecs": {
+      "video": "",
+      "audio": "",
+      "resolution": "",
+      "bitrate": ""
+    },
+    "tested_at": "2026-12-13T05:34:25.945152+00:00",
+    "error": ""
+  },
+  {
+    "url": "https://content.uplynk.com/channel/39919d3f7a074eefa8bf579214e952f9.m3u8",
+    "status": "working",
+    "channel_name": "ABC 13 Las Vegas NV (KTNV) (720p)",
+    "tvg_id": "KTNVTV331.us@HD",
+    "group": "General",
+    "response_time_ms": 1365,
+    "codecs": {
+      "video": "h264",
+      "audio": "aac",
+      "audio_languages": [
+        "en"
+      ],
+      "resolution": "1280x720",
+      "bitrate": ""
+    },
+    "tested_at": "2026-12-13T16:11:57.832893+00:00",
+    "error": ""
+  }
+]

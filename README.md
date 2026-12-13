@@ -19,9 +19,23 @@ information could not confirm the region. Programs or ads can be in another
 language, and local affiliates can run different schedules. The Latino category
 includes Spanish-language channels.
 
-A channel can have no streams when no suitable source is available. If your
-browser reports “Video not supported”, try a Stremio app with a native player.
-The addon marks its streams as `notWebReady`.
+A channel can have no streams when no suitable source is available.
+
+### Watching in Stremio Web
+
+Open **MeTV Toons** or **ABC** and select a stream marked **Web**. This label
+means the feed played directly in Stremio Web on Chrome during testing.
+Availability depends on the network, browser and broadcaster. Some feeds carry
+local news or a network’s alternate programming.
+
+If you see “Video is not supported”, try Stremio Web with the local Stremio
+streaming service disconnected. Quit the service or desktop app on your
+computer, reload the browser tab and pick a **Web** stream again. The service
+can try to convert live video and fail even when the browser can play it
+directly. Restart the service when you need it for other streams.
+
+For other feeds, try a Stremio app with a native player. Firefox playback
+has not been verified.
 
 ## Routes
 

@@ -12,6 +12,7 @@ from rich.table import Table
 
 from harvester.config import DATA_DIR, DEFAULT_HARVEST_CONCURRENCY, DEFAULT_TEST_CONCURRENCY, DEFAULT_TIMEOUT, SOURCES_FILE
 from harvester.dedup import deduplicate
+from harvester.inject import WEB_FEEDS
 from harvester.models import HarvestState, ParsedStream, SourceConfig, SourceType, StreamTestResult, TestState
 from harvester.report import generate_report, print_summary, save_report
 from harvester.state import load_harvest_state, load_streams, load_test_state, save_harvest_state, save_results, save_streams, save_test_state
@@ -105,6 +106,17 @@ async def _test(streams: list[ParsedStream], timeout: float, concurrency: int, r
             save_test_state(state)
 
     results = await test_streams(streams, timeout=timeout, concurrency=concurrency, tested_urls=tested, on_result=on_result)
+
+    # The bulk pass can time out on live playlists which work at lower
+    # concurrency. Recheck only previously browser-tested feeds, once.
+    web_urls = {url for urls in WEB_FEEDS.values() for url in urls}
+    failed = {r.url for r in results if r.url in web_urls and r.status != "working"}
+    if failed:
+        retry = [s for s in streams if s.url in failed]
+        checks = await test_streams(retry, timeout=max(timeout, 18),
+                                    concurrency=min(concurrency, 3), on_result=on_result)
+        replacements = {r.url: r for r in checks}
+        results = [replacements.get(r.url, r) for r in results]
 
     save_test_state(state)
     save_results(results)

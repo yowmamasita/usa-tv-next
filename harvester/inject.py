@@ -137,6 +137,21 @@ def merged_streams(served: list[dict], catalog: list[dict]) -> list[dict]:
 _UNVERIFIED = " · Unverified"
 
 
+# Direct playback in Stremio Web was checked separately from ffprobe.
+WEB_FEEDS = json.loads(Path(__file__).with_name("web.json").read_text())
+_WEB_PREFIX = "Web · "
+
+
+def _web_playback(channel: dict, entry: dict) -> dict:
+    description = entry.get("description", "").removeprefix(_WEB_PREFIX)
+    if (entry["url"] in WEB_FEEDS.get(channel["name"], ())
+            and entry["url"].startswith("https://")
+            and not (entry.get("behaviorHints") or {}).get("proxyHeaders")
+            and "Unverified" not in description):
+        description = _WEB_PREFIX + description
+    return dict(entry, description=description)
+
+
 def _prepare(channel: dict, streams: list[dict], by_url: dict[str, dict]) -> list[dict]:
     """Apply the same checks to catalog and playback, including old and restored URLs."""
     ranked = []
@@ -160,7 +175,7 @@ def _prepare(channel: dict, streams: list[dict], by_url: dict[str, dict]) -> lis
             if failed:
                 rank = 4
             description = description + _UNVERIFIED if description else "Unverified"
-        ranked.append((rank, dict(entry, description=description)))
+        ranked.append((rank, _web_playback(channel, dict(entry, description=description))))
     return [entry for _, entry in sorted(ranked, key=lambda pair: pair[0])]
 
 

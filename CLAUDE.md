@@ -34,6 +34,12 @@ URL deduplication, DNS filtering, ffprobe checks and channel matching.
   5f1063d, grouped by catalog name and on-screen evidence. Each key in a
   list is the SHA-256 digest of the exact UTF-8 URL. Recheck the picture
   before adding or removing a digest. Avoid blocking a whole host.
+- `harvester/web.json` lists public HTTPS feeds tested in Stremio Web on
+  Chrome on 2026-12-13 with the streaming service disconnected. Check video
+  playback inside the app before changing this list. An HTTP success or an
+  ffprobe result alone cannot confirm browser playback. The daily harvest
+  retries failures on this list once at low concurrency. Keep the standard
+  HLS hints and suppress the Web label on unverified or proxied entries.
 - Stream quality comes from probe results. Excess ffprobe concurrency can create
   false failures; do not increase it without measuring on the test host.
 - `manifest.json` identifies the addon; `public/` holds its images.
