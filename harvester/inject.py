@@ -6,6 +6,8 @@ import re
 from pathlib import Path
 from urllib.parse import urlparse
 
+from harvester.regions import incompatible, us_source
+
 CATALOG_PATH = Path(__file__).resolve().parent.parent / "catalog" / "tv" / "all.json"
 META_DIR = Path(__file__).resolve().parent.parent / "meta" / "tv"
 GENRE_DIR = Path(__file__).resolve().parent.parent / "catalog" / "tv" / "all"
@@ -85,13 +87,21 @@ def _match_streams(channels: list[dict], working: list[dict], catalog_norms: set
             s_norm = _normalize(stream_name)
             s_lower = stream_name.lower().strip()
 
+            # US guide IDs disambiguate FS1 from Salzburg's unrelated FS1.
+            if ch_norm in {"fs1", "fs2"} and s_norm.startswith("foxsports" + ch_norm[-1]):
+                guide = (r.get("tvg_id") or "").lower().partition("@")[0]
+                if guide == f"foxsports{ch_norm[-1]}.us":
+                    s_norm = ch_norm
+            if not s_norm.startswith(ch_norm) or incompatible(ch, r):
+                continue
+            url_lower = r.get("url", "").lower()
+            if any(pat in url_lower for pat in _NON_US_URL_PATTERNS):
+                continue
             if s_norm == ch_norm:
                 matches.setdefault(ch_id, []).append(r)
                 continue
 
             if len(ch_norm) < 3:
-                continue
-            if not s_norm.startswith(ch_norm):
                 continue
             if not s_lower.startswith(ch_lower):
                 continue
@@ -100,10 +110,6 @@ def _match_streams(channels: list[dict], working: list[dict], catalog_norms: set
 
             suffix = stream_name[len(ch_name):].lower()
             if any(ind in suffix for ind in _NON_US_SUFFIXES):
-                continue
-
-            url_lower = r.get("url", "").lower()
-            if any(pat in url_lower for pat in _NON_US_URL_PATTERNS):
                 continue
 
             more_specific = any(
@@ -128,62 +134,81 @@ def merged_streams(served: list[dict], catalog: list[dict]) -> list[dict]:
     return [s for s in merged if not any(host in s.get("url", "") for host in DEAD_HOSTS)]
 
 
+_UNVERIFIED = " · Unverified"
+
+
+def _prepare(channel: dict, streams: list[dict], by_url: dict[str, dict]) -> list[dict]:
+    """Apply the same checks to catalog and playback, including old and restored URLs."""
+    ranked = []
+    for entry in streams:
+        row = by_url.get(entry["url"], entry)
+        if incompatible(channel, row):
+            continue
+        # A previous probe may only have seen the audio rendition of an HLS feed.
+        if entry.get("name") == "Audio" and (row.get("codecs") or {}).get("video"):
+            entry = dict(entry, name=_quality_label(row))
+        description = entry.get("description", "").removesuffix(_UNVERIFIED)
+        if description == "Unverified":
+            description = ""
+        failed = row.get("status") in {"dead", "timeout"}
+        if not failed and us_source(row):
+            guide_name = (row.get("tvg_id") or "").split(".")[0]
+            rank = 0 if _normalize(guide_name) == _normalize(channel["name"]) else 1
+        else:
+            languages = (row.get("codecs") or {}).get("audio_languages", [])
+            rank = 2 if {"en", "eng"}.intersection(languages) else 3
+            if failed:
+                rank = 4
+            description = description + _UNVERIFIED if description else "Unverified"
+        ranked.append((rank, dict(entry, description=description)))
+    return [entry for _, entry in sorted(ranked, key=lambda pair: pair[0])]
+
+
+def _write(path: Path, data: dict) -> None:
+    path.write_text(json.dumps(data, separators=(",", ":")))
+
+
 def inject(test_results_path: str = "data/test_results.json") -> dict:
     results_path = Path(__file__).resolve().parent.parent / test_results_path
-    results = json.load(open(results_path))
+    results = json.loads(results_path.read_text())
     working = [r for r in results if r["status"] == "working"]
+    by_url = {r["url"]: r for r in results}
 
-    catalog = json.load(open(CATALOG_PATH))
+    catalog = json.loads(CATALOG_PATH.read_text())
     channels = catalog["metas"]
-
     catalog_norms = {_normalize(ch["name"]) for ch in channels}
-
     channel_matches = _match_streams(channels, working, catalog_norms)
-
     stats = {"channels_updated": 0, "streams_added": 0}
-
-    for ch in channels:
-        streams = ch.get("streams", [])
-        existing_urls = {s["url"] for s in streams}
-
-        new_streams = [
-            r for r in channel_matches.get(ch["id"], [])
-            if r["url"] not in existing_urls
-        ]
-
-        if new_streams:
-            for r in new_streams:
-                entry = _make_stream_entry(r)
-                streams.append(entry)
-                existing_urls.add(r["url"])
-                stats["streams_added"] += 1
-            stats["channels_updated"] += 1
-
-        ch["streams"] = streams
-
-    json.dump(catalog, open(CATALOG_PATH, "w"), separators=(",", ":"))
-
     genre_channels: dict[str, list] = {}
     for ch in channels:
+        streams = list(ch.get("streams", []))
+        existing_urls = {s["url"] for s in streams}
+        for row in channel_matches.get(ch["id"], []):
+            if row["url"] not in existing_urls:
+                streams.append(_make_stream_entry(row))
+                existing_urls.add(row["url"])
+                stats["streams_added"] += 1
+
+        prepared = _prepare(ch, streams, by_url)
+        if prepared != ch.get("streams", []):
+            stats["channels_updated"] += 1
+        ch["streams"] = prepared
         genre = ch.get("genre", "")
         if genre:
             genre_channels.setdefault(genre, []).append(ch)
 
+        filename = f"{ch['id']}.json"
+        _write(META_DIR / filename, {"meta": ch})
+        stream_file = STREAM_DIR / filename
+        served = json.loads(stream_file.read_text())["streams"] if stream_file.exists() else []
+        # Some live URLs exist only in the stream resource (GitHub #6).
+        merged = merged_streams(served, prepared)
+        _write(stream_file, {"streams": _prepare(ch, merged, by_url)})
+
+    _write(CATALOG_PATH, catalog)
     GENRE_DIR.mkdir(parents=True, exist_ok=True)
     for genre, chs in genre_channels.items():
-        genre_file = GENRE_DIR / f"genre={genre}.json"
-        json.dump({"metas": chs}, open(genre_file, "w"), separators=(",", ":"))
-
-    for ch in channels:
-        meta_file = META_DIR / f"{ch['id']}.json"
-        if meta_file.exists():
-            json.dump({"meta": ch}, open(meta_file, "w"), separators=(",", ":"))
-        # What Stremio plays: it gains the catalog's streams too, and keeps its own,
-        # since the catalog lacks live ones it has (GitHub #6).
-        stream_file = STREAM_DIR / f"{ch['id']}.json"
-        if stream_file.exists():
-            json.dump({"streams": merged_streams(json.load(open(stream_file))["streams"], ch["streams"])},
-                      open(stream_file, "w"), separators=(",", ":"))
+        _write(GENRE_DIR / f"genre={genre}.json", {"metas": chs})
 
     return stats
 

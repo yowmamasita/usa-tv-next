@@ -27,6 +27,13 @@ URL deduplication, DNS filtering, ffprobe checks and channel matching.
   when adding channels or injecting streams. Inspect the actual files for counts.
 - Match normalized channel names exactly or at a word boundary; preserve the
   non-US exclusions and the preference for a more-specific catalog channel.
+- The region checks run on new and previously served feeds. Preserve Latino
+  programming and multilingual audio. Put uncertain sources last and label
+  them Unverified. A US guide ID identifies a source, not the language of ads.
+- `harvester/mismatches.json` records wrong stations seen on 2026-12-13 in
+  5f1063d, grouped by catalog name and on-screen evidence. Each key in a
+  list is the SHA-256 digest of the exact UTF-8 URL. Recheck the picture
+  before adding or removing a digest. Avoid blocking a whole host.
 - Stream quality comes from probe results. Excess ffprobe concurrency can create
   false failures; do not increase it without measuring on the test host.
 - `manifest.json` identifies the addon; `public/` holds its images.

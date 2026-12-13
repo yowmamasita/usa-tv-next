@@ -34,9 +34,10 @@ def _copy(tmp: Path, *names: str):
     (tmp / "all.json").write_text(json.dumps({"metas": metas}))
 
 
-def _prune_once(tmp: Path, working: set[str]) -> dict:
+def _prune_once(tmp: Path, working: set[str], spanish: set[str] | None = None) -> dict:
     async def fake_test_streams(streams, **_):
-        return [StreamTestResult(url=s.url, status=StreamStatus.WORKING if s.url in working else StreamStatus.DEAD)
+        return [StreamTestResult(url=s.url, codecs={"audio_languages": ["spa"] if spanish and s.url in spanish else []},
+                                 status=StreamStatus.WORKING if s.url in working else StreamStatus.DEAD)
                 for s in streams]
 
     async def fake_test_stream(url, **_):
@@ -99,6 +100,23 @@ class Prune(unittest.TestCase):
             self.assertEqual(restored, json.loads((FIXTURES / "toonami" / "stream" / f"{TOONAMI}.json").read_text())["streams"])
             _prune_once(tmp, working={CATALOG_URL, STREAM_ONLY_URL, *TOONAMI_URLS})
             self.assertEqual(_urls(tmp, TOONAMI), TOONAMI_URLS)
+
+
+class AudioTracks(unittest.TestCase):
+    def test_foreign_audio_is_filtered_per_channel_even_on_restore(self):
+        # The same URL can be shared by two listings. Only the Latino one
+        # should get it back when a Spanish-only stream recovers.
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d)
+            _copy(tmp, "syfy")
+            catalog = json.loads((tmp / "all.json").read_text())
+            catalog["metas"].append(dict(catalog["metas"][0], id="latino", genre="Latino"))
+            (tmp / "all.json").write_text(json.dumps(catalog))
+            (tmp / "stream/latino.json").write_text('{"streams":[]}')
+            _prune_once(tmp, working={STREAM_ONLY_URL})
+            _prune_once(tmp, working={STREAM_ONLY_URL, CATALOG_URL}, spanish={CATALOG_URL, STREAM_ONLY_URL})
+            self.assertEqual(_urls(tmp, SYFY), [])
+            self.assertEqual(_urls(tmp, "latino"), [CATALOG_URL])
 
 
 if __name__ == "__main__":

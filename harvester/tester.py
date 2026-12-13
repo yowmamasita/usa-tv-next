@@ -77,8 +77,11 @@ async def test_stream(url: str, timeout: float = 8.0) -> StreamTestResult:
                     h = stream.get("height", 0)
                     if w and h:
                         codecs.resolution = f"{w}x{h}"
-                elif stream.get("codec_type") == "audio" and not codecs.audio:
-                    codecs.audio = stream.get("codec_name", "")
+                elif stream.get("codec_type") == "audio":
+                    codecs.audio = codecs.audio or stream.get("codec_name", "")
+                    language = (stream.get("tags", {}).get("language") or "").lower().split("-")[0]
+                    if language not in {"", "und", "mul", "zxx"} and language not in codecs.audio_languages:
+                        codecs.audio_languages.append(language)
             fmt = data.get("format", {})
             if fmt.get("bit_rate"):
                 codecs.bitrate = fmt["bit_rate"]

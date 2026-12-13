@@ -1,0 +1,224 @@
+[
+  {
+    "channel": "MeTV",
+    "channel_name": "Me TV",
+    "tvg_id": "",
+    "group": "Bangladesh"
+  },
+  {
+    "channel": "TNT",
+    "channel_name": "TNT Latin America (1080p)",
+    "tvg_id": "TNTLatinAmerica.us@Center",
+    "group": "Undefined"
+  },
+  {
+    "channel": "TNT",
+    "channel_name": "TNT Novelas HD",
+    "tvg_id": "",
+    "group": "-"
+  },
+  {
+    "channel": "TNT",
+    "channel_name": "雪輝TnT",
+    "tvg_id": "",
+    "group": "原创IP"
+  },
+  {
+    "channel": "TNT",
+    "channel_name": "TNT Music",
+    "tvg_id": "",
+    "group": "Music"
+  },
+  {
+    "channel": "HBO",
+    "channel_name": "HBO Latin America SD (1080p)",
+    "tvg_id": "HBOLatinAmerica.us@SD",
+    "group": "Undefined"
+  },
+  {
+    "channel": "ESPN",
+    "channel_name": "ESPN (United States) HD (720p)",
+    "tvg_id": "ESPN.us@HD",
+    "group": "Sports"
+  },
+  {
+    "channel": "ESPN",
+    "channel_name": "ESPN (Brazil) (1080p)",
+    "tvg_id": "ESPN.br@SD",
+    "group": "美国 · 体育"
+  },
+  {
+    "channel": "ESPN",
+    "channel_name": "ESPN  4 HD",
+    "tvg_id": "",
+    "group": "1"
+  },
+  {
+    "channel": "ESPN",
+    "channel_name": "ESPN Latin America Colombia (1080p)",
+    "tvg_id": "ESPNLatinAmerica.us@Colombia",
+    "group": "美国 · 体育"
+  },
+  {
+    "channel": "ESPN 2",
+    "channel_name": "ESPN 2 Latin America Colombia (1080p)",
+    "tvg_id": "ESPN2LatinAmerica.us@Colombia",
+    "group": "Sports"
+  },
+  {
+    "channel": "CNN",
+    "channel_name": "CNN Noticias",
+    "tvg_id": "",
+    "group": ""
+  },
+  {
+    "channel": "CNN",
+    "channel_name": "CNN Espaæol",
+    "tvg_id": "",
+    "group": "1"
+  },
+  {
+    "channel": "CNN",
+    "channel_name": "CNN-News18 [IN]",
+    "tvg_id": "",
+    "group": "news"
+  },
+  {
+    "channel": "Tennis Channel",
+    "channel_name": "Tennis Channel (DE)",
+    "tvg_id": "",
+    "group": ""
+  },
+  {
+    "channel": "Tennis Channel",
+    "channel_name": "Tennis Channel (US)",
+    "tvg_id": "",
+    "group": "VIDAA"
+  },
+  {
+    "channel": "ABC",
+    "channel_name": "ABC Entertains (720p)",
+    "tvg_id": "ABCEntertains.au@Sydney",
+    "group": "Education;Kids"
+  },
+  {
+    "channel": "ABC",
+    "channel_name": "ABC 7 Denver CO (KMGH) (720p)",
+    "tvg_id": "KMGHTV71.us@HD",
+    "group": "General"
+  },
+  {
+    "channel": "ABC",
+    "channel_name": "ABC Tropical North",
+    "tvg_id": "mjh-radio-abc-local_tropic",
+    "group": "Brisbane"
+  },
+  {
+    "channel": "NBC",
+    "channel_name": "NBC UNIVERSO",
+    "tvg_id": "",
+    "group": "-"
+  },
+  {
+    "channel": "Telemundo",
+    "channel_name": "Telemundo Noticias California",
+    "tvg_id": "XUMO_99951225",
+    "group": "XUMO🇺🇸: Local News"
+  },
+  {
+    "channel": "BBC News",
+    "channel_name": "BBC News عربي (1) [GB]",
+    "tvg_id": "",
+    "group": "news"
+  },
+  {
+    "channel": "BBC News",
+    "channel_name": "BBC News",
+    "tvg_id": "BBCNews.uk",
+    "group": "UK"
+  },
+  {
+    "channel": "Fox",
+    "channel_name": "Fox (Poland) (576i) Ⓢ",
+    "tvg_id": "Fox.pl",
+    "group": "Poland"
+  },
+  {
+    "channel": "Nickelodeon",
+    "channel_name": "Nickelodeon (1080p)",
+    "tvg_id": "Nickelodeon.es@SD",
+    "group": "Kids"
+  },
+  {
+    "channel": "MTV",
+    "channel_name": "MTV Catfish TV Show",
+    "tvg_id": "MTVCatfishTVShow.de",
+    "group": ""
+  },
+  {
+    "channel": "MTV",
+    "channel_name": "MTV The Shores",
+    "tvg_id": "MTVTheShores.us@Austria",
+    "group": "Series"
+  },
+  {
+    "channel": "MTV",
+    "channel_name": "MTV Dating (United States)",
+    "tvg_id": "MTVDating.us@BR",
+    "group": "Series"
+  },
+  {
+    "channel": "MTV",
+    "channel_name": "MTV Reality (United States) CA",
+    "tvg_id": "MTVReality.us@CA",
+    "group": "Entertainment"
+  },
+  {
+    "channel": "MTV",
+    "channel_name": "MTV Catfish TV Show",
+    "tvg_id": "MTVCatfishTVShow.us@Germany",
+    "group": "Series"
+  },
+  {
+    "channel": "HBO",
+    "channel_name": "HBO Boxing",
+    "tvg_id": "XUMO_99951469",
+    "group": "XUMO🇺🇸: Combat Sports"
+  },
+  {
+    "channel": "CNN",
+    "channel_name": "CNN",
+    "tvg_id": "6023",
+    "group": "境外广播"
+  },
+  {
+    "channel": "NBC",
+    "channel_name": "NBC KNTV (1080p)",
+    "tvg_id": "NBC.us@KNTV",
+    "group": "General"
+  },
+  {
+    "channel": "Tennis Channel",
+    "channel_name": "Tennis Channel (1080p)",
+    "tvg_id": "TennisChannel.us@SD",
+    "group": "Sports"
+  },
+  {
+    "channel": "ABC",
+    "channel_name": "ABC WWAY 3 (720p)",
+    "tvg_id": "ABC.us@WWAY",
+    "group": ""
+  },
+  {
+    "channel": "FS1",
+    "channel_name": "Fox Sports 1 (720p)",
+    "tvg_id": "FoxSports1.us@HD",
+    "group": "Sports"
+  },
+  {
+    "channel": "FS1",
+    "channel_name": "FS1 Salzburg (720p) [Not 24/7]",
+    "tvg_id": "FS1Salzburg.at@SD",
+    "group": "国际 · 综合"
+  }
+]

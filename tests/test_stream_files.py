@@ -49,5 +49,21 @@ class StreamFiles(unittest.TestCase):
             self.assertEqual(urls, ["http://live/", "http://catalog/"])
 
 
+class CatalogRoutes(unittest.TestCase):
+    def test_all_listed_channels_have_consistent_routes_and_fallback_order(self):
+        channels = json.loads(inject.CATALOG_PATH.read_text())["metas"]
+        for genre in {ch["genre"] for ch in channels}:
+            path = inject.GENRE_DIR / f"genre={genre}.json"
+            self.assertEqual(json.loads(path.read_text())["metas"], [c for c in channels if c["genre"] == genre])
+        for ch in channels:
+            with self.subTest(channel=ch["name"]):
+                filename = ch["id"] + ".json"
+                self.assertEqual(json.loads((inject.META_DIR / filename).read_text())["meta"], ch)
+                served = json.loads((inject.STREAM_DIR / filename).read_text())["streams"]
+                for entries in (ch["streams"], served):
+                    flags = ["Unverified" in s.get("description", "") for s in entries]
+                    self.assertEqual(flags, sorted(flags))
+
+
 if __name__ == "__main__":
     unittest.main()

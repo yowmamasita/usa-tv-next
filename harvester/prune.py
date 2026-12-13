@@ -18,6 +18,7 @@ from rich.console import Console
 from rich.progress import Progress, SpinnerColumn, BarColumn, TextColumn, MofNCompleteColumn
 
 from harvester.inject import merged_streams
+from harvester.regions import foreign_audio
 from harvester.config import DATA_DIR, DEFAULT_TEST_CONCURRENCY, DEFAULT_TIMEOUT
 from harvester.models import ParsedStream, StreamStatus
 from harvester.tester import test_stream, test_streams
@@ -54,20 +55,16 @@ def _collect_catalog_streams(catalog: dict) -> list[ParsedStream]:
     return streams
 
 
-def _remove_dead_from_list(streams: list[dict], dead_urls: set[str]) -> list[dict]:
-    return [s for s in streams if s.get("url", "") not in dead_urls]
-
-
-async def _retry_one(url: str, timeout: float, sem: asyncio.Semaphore) -> tuple[str, bool]:
-    """Retry a single URL every RETRY_INTERVAL seconds for RETRY_DURATION. Returns (url, recovered)."""
+async def _retry_one(url: str, timeout: float, sem: asyncio.Semaphore) -> tuple[str, list[str] | None]:
+    """Retry a single URL every RETRY_INTERVAL seconds for RETRY_DURATION. Return audio tags on recovery."""
     max_attempts = RETRY_DURATION // RETRY_INTERVAL
     for _ in range(max_attempts):
         await asyncio.sleep(RETRY_INTERVAL)
         async with sem:
             result = await test_stream(url, timeout=timeout)
         if result.status == StreamStatus.WORKING:
-            return url, True
-    return url, False
+            return url, result.codecs.audio_languages
+    return url, None
 
 
 async def _prune(timeout: float, concurrency: int, dry_run: bool) -> dict:
@@ -86,7 +83,8 @@ async def _prune(timeout: float, concurrency: int, dry_run: bool) -> dict:
 
     results = await test_streams(all_streams, timeout=timeout, concurrency=concurrency)
 
-    working_urls = {r.url for r in results if r.status == StreamStatus.WORKING}
+    languages = {r.url: r.codecs.audio_languages for r in results if r.status == StreamStatus.WORKING}
+    working_urls = set(languages)
     failed_urls = {r.url for r in results if r.status != StreamStatus.WORKING}
 
     console.print(f"\n[bold]Pass 1:[/] [green]{len(working_urls)} working[/], [red]{len(failed_urls)} failed[/]")
@@ -108,8 +106,9 @@ async def _prune(timeout: float, concurrency: int, dry_run: bool) -> dict:
         ) as progress:
             ptask = progress.add_task("Retrying", total=len(tasks), recovered=0, dead=0)
             for coro in asyncio.as_completed(tasks):
-                url, recovered = await coro
-                if recovered:
+                url, tracks = await coro
+                if tracks is not None:
+                    languages[url] = tracks
                     recovered_urls.add(url)
                 progress.update(
                     ptask, advance=1,
@@ -137,7 +136,13 @@ async def _prune(timeout: float, concurrency: int, dry_run: bool) -> dict:
     now = datetime.now(timezone.utc)
     removed = 0
     for ch in catalog["metas"]:
-        for s in ch.get("streams", []) + _served(ch["id"]):
+        # A working URL may be shared across languages. Only prune its
+        # incompatible placements, including those absent from today's harvest.
+        def allowed(stream):
+            return not foreign_audio(ch, languages.get(stream["url"], []))
+
+        served = _served(ch["id"])
+        for s in ch.get("streams", []) + served:
             url = s.get("url", "")
             if url in dead_urls:
                 entry = pruned.setdefault(url, {"stream": s, "channels": [], "since": now.isoformat()})
@@ -145,8 +150,17 @@ async def _prune(timeout: float, concurrency: int, dry_run: bool) -> dict:
                     entry["channels"].append(ch["id"])
                 console.print(f"Removing {url} from {ch.get('name', ch['id'])}")
         before = len(ch.get("streams", []))
-        ch["streams"] = _remove_dead_from_list(ch.get("streams", []), dead_urls)
+        ch["streams"] = [s for s in ch.get("streams", []) if s["url"] not in dead_urls and allowed(s)]
         removed += before - len(ch["streams"])
+
+        stream_file = STREAM_DIR / f"{ch['id']}.json"
+        served = [s for s in served if s["url"] not in dead_urls and allowed(s)]
+        served_urls = {s["url"] for s in served}
+        for url, p in restored.items():
+            if ch["id"] in p["channels"] and url not in served_urls and allowed(p["stream"]):
+                served.append(p["stream"])
+                console.print(f"Restoring {url} to {ch.get('name', ch['id'])}")
+        stream_file.write_text(json.dumps({"streams": merged_streams(served, ch["streams"])}, separators=(",", ":")))
 
     CATALOG_PATH.write_text(json.dumps(catalog, separators=(",", ":")))
 
@@ -166,16 +180,6 @@ async def _prune(timeout: float, concurrency: int, dry_run: bool) -> dict:
         if meta_file.exists():
             meta_file.write_text(json.dumps({"meta": ch}, separators=(",", ":")))
 
-        stream_file = STREAM_DIR / f"{ch['id']}.json"
-        if stream_file.exists():
-            served = _remove_dead_from_list(_served(ch["id"]), dead_urls)
-            served_urls = {s.get("url") for s in served}
-            for url, p in restored.items():
-                if ch["id"] in p["channels"] and url not in served_urls:
-                    served.append(p["stream"])
-                    console.print(f"Restoring {url} to {ch.get('name', ch['id'])}")
-            stream_file.write_text(json.dumps({"streams": merged_streams(served, ch["streams"])}, separators=(",", ":")))
-
     for url in restored:
         del pruned[url]
     for url in [u for u, p in pruned.items() if now - datetime.fromisoformat(p["since"]) > PRUNED_KEEP]:
@@ -183,7 +187,7 @@ async def _prune(timeout: float, concurrency: int, dry_run: bool) -> dict:
     PRUNED_PATH.parent.mkdir(parents=True, exist_ok=True)
     PRUNED_PATH.write_text(json.dumps(pruned, indent=1))
 
-    console.print(f"[bold green]Removed {removed} dead streams from catalog, restored {len(restored)}[/]")
+    console.print(f"[bold green]Removed {removed} dead or incompatible streams from catalog, restored {len(restored)}[/]")
     return {"tested": len(results), "dead": len(dead_urls), "removed": removed}
 
 

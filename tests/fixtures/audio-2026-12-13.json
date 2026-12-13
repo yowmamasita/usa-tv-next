@@ -1,0 +1,277 @@
+{
+  "CBS": {
+    "streams": [
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "tags": {
+          "language": "es"
+        }
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "tags": {}
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "tags": {
+          "language": "es"
+        }
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "tags": {}
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "tags": {}
+      },
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 640,
+        "height": 360,
+        "tags": {}
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "tags": {}
+      },
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 854,
+        "height": 480,
+        "tags": {}
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "tags": {}
+      },
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1024,
+        "height": 576,
+        "tags": {}
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "tags": {}
+      },
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1216,
+        "height": 684,
+        "tags": {}
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "tags": {}
+      },
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 426,
+        "height": 240,
+        "tags": {}
+      }
+    ]
+  },
+  "ABC": {
+    "streams": [
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "tags": {
+          "language": "en"
+        }
+      },
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1280,
+        "height": 720,
+        "tags": {}
+      },
+      {
+        "codec_name": "timed_id3",
+        "codec_type": "data",
+        "tags": {}
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "tags": {
+          "language": "en"
+        }
+      },
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1280,
+        "height": 720,
+        "tags": {}
+      },
+      {
+        "codec_name": "timed_id3",
+        "codec_type": "data",
+        "tags": {}
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "tags": {
+          "language": "en"
+        }
+      },
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 640,
+        "height": 360,
+        "tags": {}
+      },
+      {
+        "codec_name": "timed_id3",
+        "codec_type": "data",
+        "tags": {}
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "tags": {
+          "language": "en"
+        }
+      },
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 854,
+        "height": 480,
+        "tags": {}
+      },
+      {
+        "codec_name": "timed_id3",
+        "codec_type": "data",
+        "tags": {}
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "tags": {
+          "language": "en"
+        }
+      },
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 960,
+        "height": 540,
+        "tags": {}
+      },
+      {
+        "codec_name": "timed_id3",
+        "codec_type": "data",
+        "tags": {}
+      }
+    ]
+  },
+  "ESPN": {
+    "streams": [
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "tags": {
+          "language": "spa"
+        }
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "tags": {
+          "language": "eng"
+        }
+      },
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1920,
+        "height": 1080
+      },
+      {
+        "codec_name": "epg",
+        "codec_type": "data"
+      }
+    ]
+  },
+  "CNN": {
+    "streams": [
+      {
+        "codec_name": "aac",
+        "codec_type": "audio"
+      }
+    ]
+  },
+  "Tennis Channel": {
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 640,
+        "height": 360,
+        "tags": {}
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "tags": {}
+      },
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 960,
+        "height": 540,
+        "tags": {}
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "tags": {}
+      },
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1280,
+        "height": 720,
+        "tags": {}
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "tags": {}
+      },
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1920,
+        "height": 1080,
+        "tags": {}
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "tags": {}
+      }
+    ]
+  }
+}

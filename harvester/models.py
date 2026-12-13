@@ -51,6 +51,7 @@ class StreamStatus(str, Enum):
 class CodecInfo(BaseModel):
     video: str = ""
     audio: str = ""
+    audio_languages: list[str] = Field(default_factory=list)
     resolution: str = ""
     bitrate: str = ""
 
