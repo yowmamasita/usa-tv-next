@@ -23,10 +23,15 @@ A channel can have no streams when no suitable source is available.
 
 ### Watching in Stremio Web
 
-Open **MeTV Toons** or **ABC** and select a stream marked **Web**. This label
-means the feed played directly in Stremio Web on Chrome during testing.
-Availability depends on the network, browser and broadcaster. Some feeds carry
-local news or a network’s alternate programming.
+Open **ABC**, **CBS** or **NBC** and select the first stream marked **Web**.
+Those three choices played in both Chrome on Windows and Firefox on Linux
+in our December 2026 tests.
+
+The **Web** label means the feed played directly in Stremio Web on Chrome.
+Browser support varies. For example, **MeTV Toons** played in Chrome but
+showed “Video is not supported” in Firefox. Availability also depends on
+your network and the broadcaster. Some feeds carry local news or a network’s
+alternate programming.
 
 If you see “Video is not supported”, try Stremio Web with the local Stremio
 streaming service disconnected. Quit the service or desktop app on your
@@ -34,8 +39,7 @@ computer, reload the browser tab and pick a **Web** stream again. The service
 can try to convert live video and fail even when the browser can play it
 directly. Restart the service when you need it for other streams.
 
-For other feeds, try a Stremio app with a native player. Firefox playback
-has not been verified.
+For other feeds, try a Stremio app with a native player.
 
 ## Routes
 
