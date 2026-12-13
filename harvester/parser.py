@@ -7,6 +7,12 @@ from harvester.models import ParsedStream
 
 EXTINF_ATTRS = re.compile(r'([a-zA-Z_-]+)="([^"]*)"')
 STREAM_URL_RE = re.compile(r"^https?://|^rtsp://|^rtmp://", re.IGNORECASE)
+# Public MediaPackage endpoints can start with a digit, resembling
+# Xtream's /username/password/number. Match only the complete CDN path.
+PUBLIC_HLS_RE = re.compile(
+    r"https://[a-z0-9-]+\.akamaized\.net/out/v1/[a-f0-9]{32}/index(?:_\d+)?\.m3u8",
+    re.IGNORECASE,
+)
 XTREAM_URL_RE = re.compile(
     r"https?://[^/]+(?::\d+)?/[^/]+/[^/]+/\d+|"
     r"https?://[^/]+(?::\d+)?/(?:get|player_api)\.php\?username=",
@@ -43,7 +49,7 @@ def parse_m3u(content: str, source_url: str = "", source_id: str = "") -> list[P
         else:
             continue
 
-        if XTREAM_URL_RE.match(url):
+        if XTREAM_URL_RE.match(url) and not PUBLIC_HLS_RE.fullmatch(url):
             current_attrs = {}
             current_name = ""
             continue
