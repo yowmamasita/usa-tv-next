@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
-# Daily stream refresh on ben@zen (crontab, 05:00 UTC, under flock).
+# Daily stream refresh on ben@kids (crontab, 06:00 Europe/Berlin, under flock).
 # Prunes dead streams, harvests and injects working ones, gates on the tests, then pushes main
 # with the repository's deploy key. NO_PUSH=1 commits locally only, for a supervised run.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # The router sends all port-53 DNS to NextDNS, which blocks some stream hosts, and prune counts
 # an unresolvable host as dead. Re-run in a private mount namespace whose /etc/resolv.conf points
-# at unbound on 127.0.0.2 (DNS over TLS, see CLAUDE.md); the rest of zen keeps NextDNS.
+# at unbound on zen (DNS over TLS, see CLAUDE.md); the rest of the host keeps NextDNS.
+# USATV_RESOLV_CONF picks the file: deploy/resolv.conf on zen, deploy/resolv-kids.conf on kids.
 if [ -z "${USATV_DNS_NS:-}" ]; then
     export USATV_DNS_NS=1
     exec unshare --user --map-root-user --mount bash -c \
-        'mount --bind deploy/resolv.conf /etc/resolv.conf && exec deploy/daily.sh'
+        'mount --bind "${USATV_RESOLV_CONF:-deploy/resolv.conf}" /etc/resolv.conf && exec deploy/daily.sh'
 fi
 export PATH="$HOME/.local/bin:$PATH" NO_COLOR=1
 step() { echo "== $(date -Is) $1"; }
