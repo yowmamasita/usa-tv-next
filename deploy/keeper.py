@@ -347,7 +347,7 @@ def explain(f, what, done):
     """The Hermes profile's reading of the facts, or "" when it has none."""
     prompt = STATE / "prompt.txt"
     prompt.write_text("The daily refresh has a problem. Facts:\n<facts>\n"
-                      + json.dumps({"problem": what, "done_by_script": done, **f}, indent=1)
+                      + json.dumps({"problem": what, "facts_before_repair": f, "done_by_script_since": done}, indent=1)
                       + "\n</facts>\nAnswer with the JSON object.")
     r = subprocess.run([str(HERMES / "venv/bin/python"), "-m", "hermes_cli.main", "--profile", "usatv", "chat",
                         "-Q", "--max-turns", "1", "--source", "usatv", "--query-file", str(prompt)],

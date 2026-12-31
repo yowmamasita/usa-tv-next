@@ -242,6 +242,19 @@ class Decisions(unittest.TestCase):
 REAL_FACTS = keeper.facts
 
 
+class Explain(unittest.TestCase):
+    def test_the_model_is_told_the_facts_are_from_before_the_repair(self):
+        """2026-12-31: a repaired push was reported as "still shows two unpushed commits"."""
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(keeper, "STATE", Path(d)), \
+                mock.patch.object(keeper.subprocess, "run", return_value=mock.Mock(stdout='{"cause": "c", "next": "n"}')):
+            self.assertEqual(keeper.explain(failed("push", unpushed_commits=2), "failed at push", ["pushed"]),
+                             "c\n\nNext: n")
+            sent = json.loads((Path(d) / "prompt.txt").read_text().split("<facts>")[1].split("</facts>")[0])
+        self.assertEqual(sent["facts_before_repair"]["unpushed_commits"], 2)
+        self.assertNotIn("unpushed_commits", sent)
+        self.assertEqual(sent["done_by_script_since"], ["pushed"])
+
+
 class Log(unittest.TestCase):
     def test_the_reason_is_found_in_the_real_log(self):
         with mock.patch.object(keeper, "LOG", PUSH_FAILED):
