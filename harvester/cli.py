@@ -20,6 +20,10 @@ from harvester.tester import test_streams
 
 console = Console()
 
+# A full harvest finds about 150,000 unique streams. On 2026-12-20 the resolver was down, it found 3,
+# and the run went on to inject and publish as if nothing had happened.
+MIN_FULL_HARVEST = 50_000
+
 
 def _load_sources(path: Path, filter_type: str | None = None, filter_name: str | None = None) -> list[SourceConfig]:
     with open(path) as f:
@@ -242,6 +246,9 @@ def run(sources_file, filter_type, filter_name, timeout, harvest_concurrency, te
 
     async def pipeline():
         streams = await _harvest(sources, harvest_concurrency, resume)
+        if not (resume or filter_type or filter_name) and len(streams) < MIN_FULL_HARVEST:
+            raise click.ClickException(
+                f"harvest found {len(streams)} streams, expected at least {MIN_FULL_HARVEST}; not injecting")
         results = await _test(streams, timeout, test_concurrency, resume)
 
         from harvester.inject import inject
