@@ -1,0 +1,9 @@
+[Unit]
+Description=USA TV Next daily stream refresh, 06:00
+
+[Timer]
+OnCalendar=*-*-* 06:00:00 Europe/Berlin
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,6 @@
+[Unit]
+Description=USA TV Next: the keeper itself is broken (at most one message a day)
+
+[Service]
+Type=oneshot
+ExecStart=%h/usatv/deploy/keeper-failed.sh

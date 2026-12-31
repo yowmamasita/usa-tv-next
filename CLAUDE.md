@@ -56,16 +56,34 @@ URL deduplication, DNS filtering, ffprobe checks and channel matching.
 ## Daily job
 
 `deploy/daily.sh` runs on `ben@kids` from `~/usatv` (moved from zen on 2026-12-15: its 50
-parallel ffprobes held zen's two cores at full load for hours), from ben's crontab at 06:00
-Europe/Berlin (05:00 UTC in winter) under `flock` and `nice`, logging to `~/log/usatv-daily.log`:
-prune, `run --no-resume` (a resumed run skips sources already harvested), the tests, then a push
-of `main` with the repository's write deploy key `usatv daily job (kids)` (`~/.ssh/usatv_deploy`,
-set in the clone's `core.sshCommand` with an SSH remote, commit signing off). `NO_PUSH=1` stops
-after the local commit. kids and zen share the home line and its public IP. The router sends all
+parallel ffprobes held zen's two cores at full load for hours). `usatv-daily.timer` (a systemd user
+timer, 06:00 Europe/Berlin) starts it under `flock` and `nice`, logging to `~/log/usatv-daily.log`,
+and stops it after 6 hours: prune, `run --no-resume` (a resumed run skips sources already
+harvested), the tests, a size gate, then a push of `main` with the repository's write deploy key
+`usatv daily job (kids)` (`~/.ssh/usatv_deploy`, set in the clone's `core.sshCommand` with an SSH
+remote, commit signing off). `NO_PUSH=1` stops after the local commit. The job pulls `main` first, so
+a pushed script change runs unattended the next morning.
+
+`usatv-keeper.timer` runs `deploy/keeper.py check` every 15 minutes. It notices a failed, killed or
+missing run (nothing published for 30 hours), restarts the resolver, starts one new run a day or
+pushes a refresh that was finished but not pushed, and tells Ben on Telegram through @sarmiento_bot
+(Discord #platform-alerts when Telegram fails). The message's explanation comes from the text-only
+Hermes profile `usatv` (`deploy/hermes/SOUL.md`); without it the alert still goes out. Ben can ask
+@sarmiento_bot for "usatv status" or "fix usatv" (`deploy/hermes/skill`, installed in
+`~/.hermes/skills/usatv`). Units are in `deploy/systemd`, copied to `~/.config/systemd/user`; copy
+them again and `systemctl --user daemon-reload` after a change.
+
+From 2026-12-20 to 12-31 nothing was published. unbound on zen had filled up with lookups that never
+finished, and at 1,000 waiting per client it drops new ones from kids while still answering cached
+names. Every run now restarts it and checks it with random names before and after the harvest, git
+runs outside the DNS namespace, and a harvest below 50,000 streams or a sharp drop in the result is
+not published (`USATV_FORCE_PUBLISH=1` overrides the drop check after a look at the data).
+
+kids and zen share the home line and its public IP. The router sends all
 port-53 DNS to NextDNS, which blocks some stream hosts (`world-iptv.club`, ad-insertion hosts),
 and prune counts an unresolvable host as dead. So the script re-runs itself in a private mount
 namespace (`unshare --user --mount`, no root) whose `/etc/resolv.conf` is
-`$USATV_RESOLV_CONF` (default `deploy/resolv.conf`, `127.0.0.2` for a run on zen; kids' crontab
+`$USATV_RESOLV_CONF` (default `deploy/resolv.conf`, `127.0.0.2` for a run on zen; `usatv-daily.service`
 sets `deploy/resolv-kids.conf`, zen's Tailscale address). Both point at unbound on zen (apt
 package, `/etc/unbound/unbound.conf.d/usatv-doh.conf`, listening on `127.0.0.2:53` and
 `100.64.196.40:53` for kids only), forwarding over DNS over TLS to 1.1.1.1 and 9.9.9.9; kids

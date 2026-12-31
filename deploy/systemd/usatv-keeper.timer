@@ -1,0 +1,9 @@
+[Unit]
+Description=USA TV Next keeper, every 15 minutes
+
+[Timer]
+OnCalendar=*:07/15
+Persistent=true
+
+[Install]
+WantedBy=timers.target

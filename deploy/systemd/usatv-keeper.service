@@ -1,0 +1,9 @@
+[Unit]
+Description=USA TV Next: check the daily refresh, repair it, tell Ben
+OnFailure=usatv-keeper-failed.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/usatv
+ExecStart=/usr/bin/python3 deploy/keeper.py check
+TimeoutStartSec=15min

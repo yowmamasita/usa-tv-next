@@ -1,0 +1,13 @@
+[Unit]
+Description=USA TV Next daily stream refresh
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/usatv
+Environment=USATV_RESOLV_CONF=deploy/resolv-kids.conf
+# -w: usatv-keeper takes the lock for an instant to see whether a run is on.
+ExecStart=/usr/bin/flock -w 60 -E 75 /tmp/usatv-daily.lock %h/bin/cron-notify usatv-daily nice -n 10 %h/usatv/deploy/daily.sh
+# A run takes 2 to 3 hours. One hung for two weeks in November 2026.
+TimeoutStartSec=6h
+StandardOutput=append:%h/log/usatv-daily.log
+StandardError=inherit
